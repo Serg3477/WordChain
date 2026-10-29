@@ -16,7 +16,7 @@ export async function sentenceQuizRequest () {
       logInfo("Sentence Quiz response shape", {
           status: res?.status ?? null,
           keys: res ? Object.keys(res) : [],
-          hasSentence: !!res?.sentence,
+          hasSentence: !!res?.template,
           hasAnswers: !!res?.answers,
         });
       return res;

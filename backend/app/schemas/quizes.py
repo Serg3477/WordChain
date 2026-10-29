@@ -12,8 +12,6 @@ class SentencesQuizRequest(BaseModel):
 
 
 class SentencesQuizResponse(BaseModel):
-    sentence: str
-    answers_auxiliary: List[str] = Field(default_factory=list)
-    answers_verb: List[str] = Field(default_factory=list)
-    right_answer_auxiliary: str
-    right_answer_verb: str
+    template: str
+    answers: dict[str, list[str]]
+    replacements: dict[str, str]

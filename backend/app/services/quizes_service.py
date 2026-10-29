@@ -11,145 +11,110 @@ async def quiz_sentence(req):
     src = _normalize_lang(req.source_lang, default="auto")
 
 
-    prompt = (f"""
-        You are a professional English grammar exercise generator
+    prompt = f"""
+        You are a professional grammar exercise generator
         for a language-learning application.
-    
-        Generate exactly ONE English grammar exercise.
-    
+        
+        Generate exactly ONE {src} grammar exercise.
+        
         PARAMETERS:
-        - Learner CEFR level: {req.level}
+        - CEFR level: {req.level}
         - Source language: {src}
-    
+        
         Generate the sentence in the language specified by src.
-        This exercise format currently supports English (src="en").
-    
-        Adapt sentence length, vocabulary, and grammatical complexity
-        to the learner's CEFR level.
-    
-        GRAMMAR COVERAGE:
-    
-        Select ONE grammatical construction appropriate for the learner's level:
-    
-        - Present Simple
-        - Past Simple
-        - Future Simple
-        - Present Continuous
-        - Past Continuous
-        - Future Continuous
-        - Present Perfect
-        - Past Perfect
-        - Future Perfect
-        - Present Perfect Continuous
-        - Past Perfect Continuous
-        - Future Perfect Continuous
-        - Passive Voice
-    
-        Vary grammatical constructions between exercises.
-        Use affirmative, negative, and interrogative sentences.
-        Do not reveal the selected tense.
-    
-        SENTENCE RULES:
-    
-        1. Generate ONE natural and meaningful English sentence.
-        2. Replace the auxiliary verb or auxiliary construction with "_________".
-        3. Replace the main verb with "_________".
-        4. The sentence MUST always contain exactly TWO blanks.
-        5. The first blank represents the auxiliary verb or its absence.
-        6. The second blank represents the main verb.
-        7. Include sufficient context to determine the intended tense.
-        8. Avoid ambiguity: only ONE combination of answers must be correct.
-        9. Use varied subjects, irregular verbs, and realistic situations.
-        10. Do not generate identical or repetitive grammatical examples
-            within the same response.
-    
-        IMPORTANT — SIMPLE TENSES:
-    
-        Affirmative Present Simple and Past Simple sentences normally
-        do not require an auxiliary verb.
-    
-        In these cases:
-        - Keep the first "_________" blank.
-        - Set right_answer_auxiliary to "NONE".
-        - Include "NONE" among answers_auxiliary.
-        - "NONE" means that no auxiliary verb is required.
-    
-        Example:
-        "Yesterday, she _________ _________ an old friend at the station."
-    
-        Correct auxiliary: "NONE"
-        Correct verb: "saw"
-    
-        Completed sentence:
-        "Yesterday, she saw an old friend at the station."
-    
-        For negative sentences and questions, use the appropriate
-        auxiliary verb (do, does, did, etc.).
-    
-        ANSWER OPTIONS:
-    
-        answers_auxiliary:
-        - Exactly 4 unique strings.
-        - Include the correct auxiliary or "NONE".
-        - Include 3 plausible but incorrect alternatives.
-        - Auxiliary constructions may contain multiple words:
-            "has been", "had been", "will have", "will have been", etc.
-        - Randomize the correct answer's position.
-    
-        answers_verb:
-        - Exactly 4 unique strings.
-        - All options must be grammatical forms of the SAME lexical verb.
-        - Include the correct form and 3 plausible incorrect forms.
-        - Use base form, Past Simple, Past Participle,
-            third-person singular, or -ing form.
-        - Use correct irregular verb forms.
-        - Choose another verb if fewer than 4 distinct forms exist.
-        - Randomize the correct answer's position.
-    
-        RIGHT ANSWERS:
-    
-        right_answer_auxiliary:
-        - Must exactly match an element of answers_auxiliary.
-    
-        right_answer_verb:
-        - Must exactly match an element of answers_verb.
-    
+        Adapt vocabulary and grammar complexity to the CEFR level.
+        
+        TASK:
+        Generate a natural sentence testing the correct
+        auxiliary construction and main verb form.
+        
+        Use different tenses appropriate for the learner's level,
+        including Simple, Continuous, Perfect, Perfect Continuous,
+        and Passive Voice constructions.
+        
+        The sentence must contain enough context to clearly identify
+        the intended grammatical construction.
+        
+        TEMPLATE:
+        
+        - Return the sentence in the "template" field.
+        - Replace the auxiliary construction with {{{{auxiliary}}}}.
+        - Replace the main verb with {{{{verb}}}}.
+        - Include exactly TWO named markers.
+        - Each marker must occur exactly once.
+        - Markers may appear anywhere in the sentence.
+        - Words may appear between markers.
+        - Preserve natural English word order.
+        - Use affirmative, negative, and interrogative sentences.
+        - Do not reveal the tense name.
+        
+        SIMPLE TENSES:
+        
+        Affirmative Present Simple and Past Simple may not need
+        an auxiliary verb.
+        
+        In such cases:
+        - Keep the {{{{auxiliary}}}} marker.
+        - Use "NONE" as its correct answer.
+        - Include "NONE" among its answer options.
+        - "NONE" means that the marker inserts no word.
+        
+        ANSWERS:
+        
+        Return an "answers" object.
+        
+        Each key must match a marker name in "template".
+        
+        For each marker:
+        - Provide exactly 4 unique string options.
+        - Include exactly one intended correct answer.
+        - Provide 3 plausible distractors.
+        - Randomize the order of options.
+        
+        For the verb marker, all options must be valid grammatical
+        forms of the same lexical verb.
+        Choose verbs having at least 4 distinct written forms.
+        
+        REPLACEMENTS:
+        
+        Return a "replacements" object.
+        
+        - Keys must match the marker names.
+        - Values must be the correct answers.
+        - Each value must appear in the corresponding answers array.
+        - "NONE" represents an empty insertion.
+        
         VALIDATION:
-    
-        Before returning the result:
-    
-        1. Verify that the sentence contains exactly two "_________" blanks.
-        2. Verify that both answer arrays contain exactly 4 unique strings.
-        3. Verify that the correct answers exist in their respective arrays.
-        4. Verify that inserting the correct answers produces
-            a natural, grammatically correct English sentence.
-        5. Verify that no other offered answer combination is equally correct.
-        6. Verify that the sentence matches the learner's level: {req.level}.
-        7. Verify that the sentence language matches src: {src}.
-        8. Verify that the auxiliary blank always comes before
-            the main verb blank.
-    
-        OUTPUT FORMAT:
-    
-        Return ONLY a valid JSON object with exactly these fields:
-    
+        
+        1. Exactly two distinct markers are required.
+        2. Every marker must have an answers array.
+        3. Every marker must have a correct replacement.
+        4. Each answers array must contain exactly 4 unique values.
+        5. Substituting correct replacements must produce a natural,
+           grammatically correct English sentence.
+        6. No other offered answer combination should be equally
+           correct in the given context.
+        7. The exercise must match CEFR level {req.level}.
+        
+        OUTPUT:
+        
+        Return ONLY valid JSON with this exact structure:
+        
         {{
-            "sentence": "string",
-            "answers_auxiliary": ["string", "string", "string", "string"],
-            "answers_verb": ["string", "string", "string", "string"],
-            "right_answer_auxiliary": "string",
-            "right_answer_verb": "string"
+          "template": "By the time we arrived, the train {{{{auxiliary}}}} already {{{{verb}}}}.",
+          "answers": {{
+            "auxiliary": ["was", "had", "has", "will have"],
+            "verb": ["leave", "left", "leaving", "leaves"]
+          }},
+          "replacements": {{
+            "auxiliary": "had",
+            "verb": "left"
+          }}
         }}
-    
-        Do not return:
-        - Markdown
-        - Code fences
-        - Explanations
-        - Translations
-        - Tense names
-        - Additional fields
-        """
-    )
+        
+        No Markdown, explanations, translations, or additional fields.
+    """
+
 
     res = await _ask_text(prompt, max_tokens=2000, reasoning_effort="low")
 

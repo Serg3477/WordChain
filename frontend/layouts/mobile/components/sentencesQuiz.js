@@ -2,6 +2,7 @@ import { sentenceQuizRequest } from "../../../api/quizes.js"
 
 import {logError, logInfo} from "../../../utils/logger/logger.js";
 import {BaseButton} from "../../../ui/baseButton/baseButton.js";
+import {escapeHtml} from "../../../shared/wordHelpers.js";
 
 
 export function renderSentencesQuiz() {
@@ -23,12 +24,12 @@ export function renderSentencesQuiz() {
             <button class="sq-button"></button>
             
             <div class="sq-answers-container">
-                <div class="sq-auxiliary-container">
-                    <ul class="sq-sentence-answer-auxiliary"></ul>
+                <div class="sq-answer-container1">
+                    <ul class="sq-answer-list1"></ul>
                 </div>
     
-                <div class="sq-verb-container">
-                    <ul class="sq-sentence-answer-verb"></ul>
+                <div class="sq-answer-container2">
+                    <ul class="sq-answer-list2"></ul>
                 </div>
             </div>
 
@@ -36,10 +37,12 @@ export function renderSentencesQuiz() {
     `;
 
     const sentenceOutput = screen.querySelector(".sq-sentence-output");
-    const answerAux = screen.querySelector(".sq-sentence-answer-auxiliary");
-    const answerVerb = screen.querySelector(".sq-sentence-answer-verb");
+    const answerList1 = screen.querySelector(".sq-answer-list1");
+    const answerList2 = screen.querySelector(".sq-answer-list2");
 
     let result = null;
+    let slot1 = null;
+    let slot2 = null;
 
     const requestBtn = new BaseButton({
         label: "Get",
@@ -56,10 +59,8 @@ export function renderSentencesQuiz() {
             result = await sentenceQuizRequest();
 
             console.log(result.sentence);
-            console.log(result.answers_auxiliary);
-            console.log(result.answers_verb);
-            console.log(result.right_answer_auxiliary);
-            console.log(result.right_answer_verb);
+            console.log(result.answers);
+            console.log(result.replacements);
 
             displaySentence(result);
             logInfo("Get quiz sentence success");
@@ -71,52 +72,68 @@ export function renderSentencesQuiz() {
     }
 
     function displaySentence(result) {
-        sentenceOutput.textContent = result.sentence;
 
-        answerAux.innerHTML = "";
-        answerVerb.innerHTML = "";
+        // Находим два слота
+        const slots = [...result.template.matchAll(/\{\{(\w+)\}\}/g)]
+            .map(match => match[1]);
 
-        for (const answer of result.answers_auxiliary) {
+        if (slots.length !== 2 || slots[0] === slots[1]) {
+            throw new Error("Expected two different slots");
+        }
+
+        [slot1, slot2] = slots;
+
+        // Заменяем маркеры на span
+        sentenceOutput.innerHTML = escapeHtml(result.template).replace(
+            /\{\{(\w+)\}\}/g,
+            (_, slot) => `<span class="sq-blank" data-slot="${slot}">_________</span>`
+        );
+
+        answerList1.innerHTML = "";
+        answerList2.innerHTML = "";
+
+        // Первый список
+        for (const answer of result.answers[slot1]) {
             const item = document.createElement("li");
             item.textContent = answer === "NONE" ? "—" : answer;
             item.dataset.answer = answer;
-            answerAux.append(item);
+            answerList1.append(item);
         }
 
-        for (const answer of result.answers_verb) {
+        // Второй список
+        for (const answer of result.answers[slot2]) {
             const item = document.createElement("li");
-            item.textContent = answer;
+            item.textContent = answer === "NONE" ? "—" : answer;
             item.dataset.answer = answer;
-            answerVerb.append(item);
+            answerList2.append(item);
         }
     }
-
-    answerAux.addEventListener("click", function(e) {
+    answerList1.addEventListener("click", function(e) {
         const item = e.target.closest("li");
-        if (!item || !answerAux.contains(item)) return;
+        if (!item || !answerList1.contains(item)) return;
         if (!result) return;
         const selectedAnswer = item.dataset.answer;
-        answerAux.querySelectorAll("li").forEach(li => {
+        answerList1.querySelectorAll("li").forEach(li => {
             li.classList.remove("selected");
         });
         item.classList.add("selected");
         logInfo(`Selected auxiliary: ${selectedAnswer}`);
-        logInfo(`Right auxiliary: ${result.right_answer_auxiliary}`);
+        logInfo(`Right auxiliary: ${result.replacements[slot1]}`);
     });
-    answerVerb.addEventListener("click", function(e) {
+    answerList2.addEventListener("click", function(e) {
         const item = e.target.closest("li");
-        if (!item || !answerVerb.contains(item)) return;
+        if (!item || !answerList2.contains(item)) return;
         if (!result) {
             logInfo("No result");
             return;
         }
         const selectedAnswer = item.dataset.answer;
-        answerVerb.querySelectorAll("li").forEach(li => {
+        answerList2.querySelectorAll("li").forEach(li => {
             li.classList.remove("selected");
         });
         item.classList.add("selected");
         logInfo(`Selected verb:  ${selectedAnswer}`);
-        logInfo(`Right verb:  ${result.right_answer_verb}`);
+        logInfo(`Right verb:  ${result.replacements[slot2]}`);
     });
 }
 
