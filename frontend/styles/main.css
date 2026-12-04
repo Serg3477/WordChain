@@ -8,7 +8,7 @@
 
 @import "./translator.css";
 @import "./dropdownMenu.css";
-@import "login_register.css";
+@import "./login_register.css";
 @import "./profile.css";
 @import "./sets.css";
 @import "./word.css";
@@ -28,3 +28,5 @@
 @import "../ui/tipModal/tipModal.css";
 @import "../ui/askEmail/askEmail.css";
 @import "../ui/resetPassword/resetPassword.css";
+@import "../ui/theorySheet/theorySheet.css";
+@import "../ui/sentAnswerSheetModal/sentAnswerSheet.css";

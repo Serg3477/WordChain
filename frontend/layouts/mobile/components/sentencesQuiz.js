@@ -3,6 +3,9 @@ import { sentenceQuizRequest } from "../../../api/quizes.js"
 import {logError, logInfo} from "../../../utils/logger/logger.js";
 import {BaseButton} from "../../../ui/baseButton/baseButton.js";
 import {escapeHtml} from "../../../shared/wordHelpers.js";
+import {theorySheetModal} from "../../../ui/theorySheet/theorySheet.js";
+import {answerSheetModal} from "../../../ui/sentAnswerSheetModal/sentAnswerSheet.js";
+import { t } from "../../../shared/i18n/index.js";
 
 
 export function renderSentencesQuiz() {
@@ -17,13 +20,13 @@ export function renderSentencesQuiz() {
     screen.innerHTML = `
         <div class="sq-screen">
             <div class="sq-sentence-container">
-                <h3 class="sq-sentence-title">Choose right answer</h3>
+                <h3 class="sq-sentence-title">${t("sentenceQuiz", "sentence_quiz_title")}</h3>
                 <div class="sq-sentence-output"></div>
             </div>
             
             <button class="sq-button"></button>
             
-            <div class="sq-answers-container">
+            <div class="sq-answers-container hidden">
                 <div class="sq-answer-container1">
                     <ul class="sq-answer-list1"></ul>
                 </div>
@@ -32,21 +35,28 @@ export function renderSentencesQuiz() {
                     <ul class="sq-answer-list2"></ul>
                 </div>
             </div>
-
+            <button class="sq-check-button hidden"></button>
+            <button class="sq-theory-button"></button>
         </div>
     `;
 
     const sentenceOutput = screen.querySelector(".sq-sentence-output");
     const answerList1 = screen.querySelector(".sq-answer-list1");
     const answerList2 = screen.querySelector(".sq-answer-list2");
+    const answersContainer = screen.querySelector(".sq-answers-container");
+
 
     let result = null;
+    let slotName1 = null;
+    let slotName2 = null;
     let slot1 = null;
     let slot2 = null;
+    let firstChoise = false;
+    let secondChoise = false;
 
     const requestBtn = new BaseButton({
-        label: "Get",
-        type: "ui-btn",
+        label: t("sentenceQuiz", "get_sentence"),
+        type: "sq-btn",
         icon: `<img src="/assets/icons/Check.png" alt="💾">`,
         action: "click",
         handler: doRequestSentence
@@ -58,11 +68,12 @@ export function renderSentencesQuiz() {
         try {
             result = await sentenceQuizRequest();
 
-            console.log(result.sentence);
+            console.log(result.template);
             console.log(result.answers);
             console.log(result.replacements);
 
             displaySentence(result);
+            answersContainer.classList.remove("hidden");
             logInfo("Get quiz sentence success");
 
         } catch (e) {
@@ -81,19 +92,26 @@ export function renderSentencesQuiz() {
             throw new Error("Expected two different slots");
         }
 
-        [slot1, slot2] = slots;
+        [slotName1, slotName2] = slots;
 
         // Заменяем маркеры на span
         sentenceOutput.innerHTML = escapeHtml(result.template).replace(
             /\{\{(\w+)\}\}/g,
-            (_, slot) => `<span class="sq-blank" data-slot="${slot}">_________</span>`
+            (_, name) => `<span class="sq-blank" data-slot="${name}">_________</span>`
         );
+
+        // Получаем оба DOM-элемента
+        [slot1, slot2] = sentenceOutput.querySelectorAll(".sq-blank");
+
+        // Присваиваем разные классы
+        slot1.classList.add("sq-blank1");
+        slot2.classList.add("sq-blank2");
 
         answerList1.innerHTML = "";
         answerList2.innerHTML = "";
 
         // Первый список
-        for (const answer of result.answers[slot1]) {
+        for (const answer of result.answers[slotName1]) {
             const item = document.createElement("li");
             item.textContent = answer === "NONE" ? "—" : answer;
             item.dataset.answer = answer;
@@ -101,7 +119,7 @@ export function renderSentencesQuiz() {
         }
 
         // Второй список
-        for (const answer of result.answers[slot2]) {
+        for (const answer of result.answers[slotName2]) {
             const item = document.createElement("li");
             item.textContent = answer === "NONE" ? "—" : answer;
             item.dataset.answer = answer;
@@ -117,8 +135,11 @@ export function renderSentencesQuiz() {
             li.classList.remove("selected");
         });
         item.classList.add("selected");
+        slot1.textContent = selectedAnswer;
+        firstChoise = true;
+        updateCheckButton();
         logInfo(`Selected auxiliary: ${selectedAnswer}`);
-        logInfo(`Right auxiliary: ${result.replacements[slot1]}`);
+        logInfo(`Right auxiliary: ${result.replacements[slotName1]}`);
     });
     answerList2.addEventListener("click", function(e) {
         const item = e.target.closest("li");
@@ -132,9 +153,51 @@ export function renderSentencesQuiz() {
             li.classList.remove("selected");
         });
         item.classList.add("selected");
+        slot2.textContent = selectedAnswer;
+        secondChoise = true;
+        updateCheckButton();
         logInfo(`Selected verb:  ${selectedAnswer}`);
-        logInfo(`Right verb:  ${result.replacements[slot2]}`);
+        logInfo(`Right verb:  ${result.replacements[slotName2]}`);
     });
+
+    const theoryBtn = new BaseButton({
+        label: t("sentenceQuiz", "show_theory"),
+        type: "sq-btn",
+        icon: `<img src="/assets/icons/icon_idea.png" alt="💾">`,
+        action: "click",
+        handler: theorySheetModal
+    }).render();
+    screen.querySelector(".sq-theory-button").replaceWith(theoryBtn);
+
+    const checkBtn = new BaseButton({
+        label: t("sentenceQuiz", "check_result"),
+        type: "sq-btn",
+        icon: `<img src="/assets/icons/Binocle.png" alt="💾">`,
+        action: "click",
+        handler: checkAnswers
+    }).render();
+    screen.querySelector(".sq-check-button").replaceWith(checkBtn);
+    checkBtn.classList.add("hidden");
+
+    function checkAnswers() {
+        const answer1 = answerList1.querySelector("li.selected")?.dataset.answer;
+        const answer2 = answerList2.querySelector("li.selected")?.dataset.answer;
+
+        const isCorrect =
+            answer1 === result.replacements[slotName1] &&
+            answer2 === result.replacements[slotName2];
+
+        answerSheetModal(isCorrect);
+    }
+
+
+    function updateCheckButton() {
+        checkBtn.classList.toggle(
+            "hidden",
+            !(firstChoise && secondChoise)
+        );
+    }
+
 }
 
 

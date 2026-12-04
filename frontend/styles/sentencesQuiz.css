@@ -107,3 +107,41 @@
     background: #d7f3ee;
     border-color: #16a085;
 }
+
+.sq-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: darkblue;
+
+    transition:
+        transform 0.15s ease,             /* Плавное изменение размера/положения */
+        box-shadow 0.2s ease,             /* Плавное изменение тени */
+        background-color 0.2s ease,       /* Плавное изменение фона */
+        border-color 0.2s ease;           /* Плавное изменение цвета рамки */
+    box-shadow:
+        inset 3px 3px 6px rgba(0,0,0,0.25),
+        inset -3px -3px 6px rgba(255,255,255,0.8);
+}
+
+.sq-ok {
+    background: #24B88E;
+    color: white;
+}
+
+
+.sq-blank1 {
+    color: #24B88E;
+}
+
+.sq-blank2 {
+    color: #2196D2;
+}
+
+.hidden {
+    display: none !important;
+}

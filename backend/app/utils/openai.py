@@ -4,7 +4,7 @@ import asyncio
 from typing import Literal
 
 from app.db.config import settings
-from logger.logger import backend_logger
+from app.logger.logger import backend_logger
 
 VoiceType = Literal["alloy", "echo", "fable", "onyx", "nova", "shimmer"]
 

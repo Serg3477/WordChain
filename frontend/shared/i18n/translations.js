@@ -1,5 +1,4 @@
 
-
 export const translations = {
   en: {
     translator: {
@@ -79,7 +78,7 @@ export const translations = {
         input_spanish: "Spanish",
         input_italian: "Italian",
         input_polish: "Polish",
-        output_language: "Input language",
+        output_language: "Output language",
         output_english: "English",
         output_ukrainian: "Ukrainian",
         output_russian: "Russian",
@@ -862,6 +861,7 @@ export const translations = {
     },
   },
 
+
   fr: {
     translator: {
       input_placeholder: "Entrez un mot...",
@@ -1290,11 +1290,11 @@ export const translations = {
         sets_completed: "Sets completados",
         current_streak: "Racha actual",
     },
-
     selectModal: {
         nowhere_to_move: "No hay sets disponibles"
     },
   },
+
 
   it: {
     translator: {
@@ -1507,11 +1507,11 @@ export const translations = {
         sets_completed: "Set completati",
         current_streak: "Serie attuale",
     },
-
     selectModal: {
         nowhere_to_move: "Nessun set disponibile"
     },
   },
+
 
   pl: {
     translator: {
