@@ -65,51 +65,6 @@
     color: #1f2937;
 }
 
-/* Заголовки Present, Past, Future */
-.answer-section-title {
-    font-size: 17px;
-    font-weight: 700;
-    color: #087e82;
-    margin: 18px 0 10px;
-}
-
-.answer-section-title:first-child {
-    margin-top: 0;
-}
-
-/* Карточка одного времени */
-.answer-row {
-    padding: 12px;
-    margin-bottom: 10px;
-    background: #f5f8f9;
-    border: 1px solid #e3ebed;
-    border-radius: 10px;
-}
-
-.answer-name {
-    font-weight: 700;
-    color: #116c81;
-    margin-bottom: 5px;
-}
-
-.answer-description {
-    margin-bottom: 6px;
-}
-
-.answer-example {
-    color: #53717d;
-    font-style: italic;
-    overflow-wrap: anywhere;
-}
-
-/* Пояснение V1, V2, V3 */
-.answer-note {
-    margin: 18px 0 12px;
-    padding: 10px;
-    border-left: 3px solid #1AB7B0;
-    background: #effaf8;
-    border-radius: 5px;
-}
 
 /* Нижняя панель всегда видна */
 .answer-buttons {

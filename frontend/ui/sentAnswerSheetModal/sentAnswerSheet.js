@@ -3,15 +3,19 @@ import {t} from "../../shared/i18n/index.js";
 let modalEl = null;
 
 
-export function answerSheetModal(isCorrect) {
+export async function answerSheetModal(isCorrect, attemptKey) {
     return new Promise((resolve) => {
         if (modalEl) {
             modalEl.remove();
         }
 
         const messageKey = isCorrect
-            ? "answer_success_text"
-            : "answer_retry_text";
+            ? t("answerQuizModal", "answer_success_text")
+            : t("answerQuizModal", "answer_retry_text");
+
+        const buttonText = isCorrect
+            ? t("answerQuizModal", "next_sentence")
+            : t("answerQuizModal", "answer_retry_button");
 
         modalEl = document.createElement("div");
         modalEl.className = "answer-overlay";
@@ -22,13 +26,14 @@ export function answerSheetModal(isCorrect) {
                     ${t("answerQuizModal", "answer_title")}
                 </div>
                 <div class="answer-content">
-                    <div class="answer-text">${t("answerQuizModal", messageKey)}</div>
+                    <div class="answer-text">${messageKey}</div>
+                    <div class="answer-text">${attemptKey}</div>
                 </div>
                 <div class="answer-buttons">
                     <button
                         type="button"
                         class="answer-btn answer-ok">
-                        ${t("answerQuizModal", "answer_ok_button")}
+                        ${buttonText}
                     </button>
                 </div> 
             </div>

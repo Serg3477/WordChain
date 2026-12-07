@@ -53,6 +53,9 @@ export function renderSentencesQuiz() {
     let slot2 = null;
     let firstChoise = false;
     let secondChoise = false;
+    let count = 1;
+    let attemptKey = "";
+    const maxAttempts = 2;
 
     const requestBtn = new BaseButton({
         label: t("sentenceQuiz", "get_sentence"),
@@ -65,6 +68,7 @@ export function renderSentencesQuiz() {
 
     async function doRequestSentence() {
         logInfo("Request Sentence button clicked");
+
         try {
             result = await sentenceQuizRequest();
 
@@ -73,6 +77,13 @@ export function renderSentencesQuiz() {
             console.log(result.replacements);
 
             displaySentence(result);
+
+            count = 0;
+
+            firstChoise = false;
+            secondChoise = false;
+            updateCheckButton();
+
             answersContainer.classList.remove("hidden");
             logInfo("Get quiz sentence success");
 
@@ -179,7 +190,7 @@ export function renderSentencesQuiz() {
     screen.querySelector(".sq-check-button").replaceWith(checkBtn);
     checkBtn.classList.add("hidden");
 
-    function checkAnswers() {
+    async function checkAnswers() {
         const answer1 = answerList1.querySelector("li.selected")?.dataset.answer;
         const answer2 = answerList2.querySelector("li.selected")?.dataset.answer;
 
@@ -187,9 +198,27 @@ export function renderSentencesQuiz() {
             answer1 === result.replacements[slotName1] &&
             answer2 === result.replacements[slotName2];
 
-        answerSheetModal(isCorrect);
-    }
+        if (isCorrect || count >= maxAttempts) {
+            await doRequestSentence();
+        } else {
+            count++;
+            console.log(count);
+        }
+        if (count < maxAttempts) attemptKey = `${t("answerQuizModal", "you_have")} ${maxAttempts - count} ${t("answerQuizModal", "attempts")}`;
+        if (count >= maxAttempts) {
+            const correctAnswer = result.template.replace(
+                /\{\{(\w+)\}\}/g,
+                (_, name) => result.replacements[name] === "NONE"
+                    ? ""
+                    : result.replacements[name]
+            );
+            attemptKey = `${t("answerQuizModal", "answer_failed_text")}  ${correctAnswer}`;
 
+            await doRequestSentence();
+        }
+
+        await answerSheetModal(isCorrect, attemptKey);
+    }
 
     function updateCheckButton() {
         checkBtn.classList.toggle(
@@ -199,6 +228,7 @@ export function renderSentencesQuiz() {
     }
 
 }
+
 
 
 

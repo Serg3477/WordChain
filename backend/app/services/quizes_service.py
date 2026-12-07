@@ -2,9 +2,9 @@ import json
 
 from fastapi import HTTPException
 
-from logger.logger import backend_logger
-from utils.openai import _ask_text
-from utils.word_helpers import _normalize_lang
+from app.logger.logger import backend_logger
+from app.utils.openai import _ask_text
+from app.utils.word_helpers import _normalize_lang
 
 
 async def quiz_sentence(req):

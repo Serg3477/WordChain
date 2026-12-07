@@ -49,8 +49,10 @@ export const quizTranslations = {
             answer_ok_button: "Got it!",
             next_sentence: "Next sentence",
             answer_retry_text: "Not quite. Try again!",
-            answer_failed_text: "No attempts left. Better luck next time!",
-            answer_success_text: "Excellent! That's correct!",
+            answer_failed_text: "No attempts left. Let's review the correct answer:",
+            answer_success_text: "Excellent! That's correct! Try the next sentence.",
+            you_have: "You have",
+            attempts: "more attempts."
         },
     },
 
