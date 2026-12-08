@@ -3,7 +3,7 @@ import {t} from "../../shared/i18n/index.js";
 let modalEl = null;
 
 
-export async function answerSheetModal(isCorrect, attemptKey) {
+export async function answerSheetModal(isCorrect, attemptKey, explanation, rightSentence) {
     return new Promise((resolve) => {
         if (modalEl) {
             modalEl.remove();
@@ -26,8 +26,10 @@ export async function answerSheetModal(isCorrect, attemptKey) {
                     ${t("answerQuizModal", "answer_title")}
                 </div>
                 <div class="answer-content">
-                    <div class="answer-text">${messageKey}</div>
-                    <div class="answer-text">${attemptKey}</div>
+                    <div class="answer-message"></div>
+                    <div class="answer-explanation"></div>
+                    <div class="answer-attempts"></div>
+                    <div class="answer-rightSentence"></div>
                 </div>
                 <div class="answer-buttons">
                     <button
@@ -40,6 +42,10 @@ export async function answerSheetModal(isCorrect, attemptKey) {
         `;
         document.body.appendChild(modalEl);
 
+        modalEl.querySelector(".answer-message").textContent = messageKey;
+        modalEl.querySelector(".answer-explanation").textContent = explanation || "";
+        modalEl.querySelector(".answer-attempts").textContent = attemptKey || "";
+        modalEl.querySelector(".answer-rightSentence").textContent = rightSentence || "";
         modalEl.querySelector(".answer-ok").onclick = () => {
             closeModal();
             resolve(null);

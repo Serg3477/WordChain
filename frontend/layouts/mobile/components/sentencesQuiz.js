@@ -55,6 +55,8 @@ export function renderSentencesQuiz() {
     let secondChoise = false;
     let count = 1;
     let attemptKey = "";
+    let explanation = "";
+    let rightSentence ="";
     const maxAttempts = 2;
 
     const requestBtn = new BaseButton({
@@ -75,6 +77,7 @@ export function renderSentencesQuiz() {
             console.log(result.template);
             console.log(result.answers);
             console.log(result.replacements);
+            console.log(result.explanation);
 
             displaySentence(result);
 
@@ -191,6 +194,7 @@ export function renderSentencesQuiz() {
     checkBtn.classList.add("hidden");
 
     async function checkAnswers() {
+        logInfo("Check answers clicked");
         const answer1 = answerList1.querySelector("li.selected")?.dataset.answer;
         const answer2 = answerList2.querySelector("li.selected")?.dataset.answer;
 
@@ -200,24 +204,31 @@ export function renderSentencesQuiz() {
 
         if (isCorrect || count >= maxAttempts) {
             await doRequestSentence();
+            if (isCorrect) logInfo("The answer is correct");
         } else {
             count++;
             console.log(count);
+            logInfo(`"Checking wrong answer. Attempt: " ${count}` );
         }
         if (count < maxAttempts) attemptKey = `${t("answerQuizModal", "you_have")} ${maxAttempts - count} ${t("answerQuizModal", "attempts")}`;
         if (count >= maxAttempts) {
-            const correctAnswer = result.template.replace(
+            logInfo("All attempts lost");
+            rightSentence = result.template.replace(
                 /\{\{(\w+)\}\}/g,
                 (_, name) => result.replacements[name] === "NONE"
                     ? ""
                     : result.replacements[name]
             );
-            attemptKey = `${t("answerQuizModal", "answer_failed_text")}  ${correctAnswer}`;
+            attemptKey = t("answerQuizModal", "answer_failed_text");
 
             await doRequestSentence();
         }
-
-        await answerSheetModal(isCorrect, attemptKey);
+        if (isCorrect) {
+                explanation = "";
+                rightSentence = "";
+            }
+        if (!isCorrect && count < maxAttempts) explanation = result.explanation;
+        await answerSheetModal(isCorrect, attemptKey, explanation, rightSentence);
     }
 
     function updateCheckButton() {

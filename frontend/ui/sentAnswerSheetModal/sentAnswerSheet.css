@@ -48,22 +48,72 @@
     font-weight: 600;
 }
 
-/* Прокручиваемая область */
+
+/* Содержимое модалки */
 .answer-content {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 14px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    padding: 22px 20px;
 }
 
-/* Текст теории */
-.answer-text {
-    text-align: left;
-    font-size: 15px;
-    line-height: 1.55;
-    color: #1f2937;
+/* 1. Результат проверки */
+.answer-message {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #129d94;
+    letter-spacing: 0.2px;
 }
+
+/* 2. Объяснение AI */
+.answer-explanation,
+.answer-rightSentence{
+    padding: 15px 17px;
+
+    background: #f1faf8;
+    border-left: 4px solid #24b88e;
+    border-radius: 0 10px 10px 0;
+
+    font-family: Georgia, Cambria, serif;
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.7;
+    color: #334155;
+}
+
+/* 3. Оставшиеся попытки */
+.answer-attempts {
+    align-self: center;
+    text-align: center;
+
+    padding: 9px 18px;
+    background: #f2f5f7;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #475569;
+}
+
+/* Не показывать пустые блоки */
+.answer-message:empty,
+.answer-explanation:empty,
+.answer-attempts:empty,
+.answer-rightSentence:empty{
+    display: none;
+}
+
 
 
 /* Нижняя панель всегда видна */
@@ -100,17 +150,33 @@
 }
 
 /* Мобильная адаптация */
+
 @media (max-width: 480px) {
     .answer-window {
         max-height: calc(100dvh - 24px);
     }
 
     .answer-content {
-        padding: 12px;
+        padding: 18px 14px;
+        gap: 15px;
     }
 
-    .answer-text {
+    .answer-message {
+        font-size: 16px;
+    }
+
+    .answer-explanation {
         font-size: 14px;
+        padding: 12px 14px;
+    }
+
+    .answer-attempts {
+        font-size: 12px;
+    }
+
+    .answer-rightSentence {
+        font-size: 14px;
+        padding: 12px 14px;
     }
 }
 

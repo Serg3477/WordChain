@@ -11,6 +11,7 @@ export async function sentenceQuizRequest () {
         body: {
             level: state.userSkill.level,
             source_lang: state.sourceLang,
+            interface_lang: state.userInterface.ui_language
         },
       });
       logInfo("Sentence Quiz response shape", {
@@ -18,6 +19,7 @@ export async function sentenceQuizRequest () {
           keys: res ? Object.keys(res) : [],
           hasSentence: !!res?.template,
           hasAnswers: !!res?.answers,
+          hasExplanation: !!res?.explanation
         });
       return res;
     } catch (e) {

@@ -14,3 +14,4 @@ def make_cache_hash(data: Any) -> str:
     return hashlib.sha256(
         raw.encode("utf-8")
     ).hexdigest()
+

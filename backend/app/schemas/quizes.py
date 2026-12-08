@@ -8,6 +8,7 @@ from typing import Optional, List
 class SentencesQuizRequest(BaseModel):
     level: str
     source_lang: str
+    interface_lang: str
 
 
 
@@ -15,3 +16,4 @@ class SentencesQuizResponse(BaseModel):
     template: str
     answers: dict[str, list[str]]
     replacements: dict[str, str]
+    explanation: str
