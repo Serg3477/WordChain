@@ -18,12 +18,12 @@ POOL_LIMIT = 100
 REFILL_THRESHOLD = 20
 
 
-def quiz_cache_key(src: str, level: str) -> str:
-    return k("quiz", "v1", src, level.upper())
+def quiz_cache_key(src: str, level: str, interface_lang: str) -> str:
+    return k("quiz", "v2", src, level.upper(), interface_lang.lower())
 
 
-async def get_quiz_count(src: str, level: str) -> int:
-    key = quiz_cache_key(src, level)
+async def get_quiz_count(src: str, level: str, interface_lang: str) -> int:
+    key = quiz_cache_key(src, level, interface_lang)
 
     # Удаляем задания старше 30 дней
     await redis.zremrangebyscore(
@@ -33,10 +33,10 @@ async def get_quiz_count(src: str, level: str) -> int:
     return await redis.zcard(key)
 
 
-async def get_cached_quiz(src: str, level: str):
-    key = quiz_cache_key(src, level)
+async def get_cached_quiz(src: str, level: str, interface_lang: str):
+    key = quiz_cache_key(src, level, interface_lang)
 
-    count = await get_quiz_count(src, level)
+    count = await get_quiz_count(src, level, interface_lang)
     if count == 0:
         return None
 
@@ -53,10 +53,10 @@ async def get_cached_quiz(src: str, level: str):
     return json.loads(items[0])
 
 
-async def save_cached_quiz(src: str, level: str, quiz: dict) -> bool:
-    key = quiz_cache_key(src, level)
+async def save_cached_quiz(src: str, level: str, interface_lang: str, quiz: dict) -> bool:
+    key = quiz_cache_key(src, level, interface_lang)
 
-    count = await get_quiz_count(src, level)
+    count = await get_quiz_count(src, level, interface_lang)
 
     if count >= POOL_LIMIT:
         return False

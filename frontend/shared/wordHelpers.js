@@ -1,7 +1,7 @@
 const LANGUAGE_LABELS = {
   en: "English",
   ru: "Russian",
-  uk: "Ukrainian",
+  ua: "Ukrainian",
   de: "German",
   fr: "French",
   es: "Spanish",

@@ -1,6 +1,8 @@
 # --- Утилита первоначального заполнение пула до 100 объектов предложений в Redis Sorted Set (ZSET) ---
-# Запуск для заполнения -  python -m app.fill_quiz_cache fr B2  - терминал из /backend
+# Заполнить пул до 100 заданий   python -m app.fill_quiz_cache fill fr B2 en
+# Очистить этот пул   python -m app.fill_quiz_cache clear fr B2 en  - терминал из /backend
 # python -m app.fill_quiz_cache --help  - справка
+
 
 
 import asyncio
@@ -16,42 +18,61 @@ from app.utils.quiz_cache import (
     POOL_LIMIT,
     get_quiz_count,
     save_cached_quiz,
+    quiz_cache_key,
 )
+
+
+LANGUAGES = ["en", "ru", "uk", "de", "fr", "es", "it", "pl"]
+LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Fill Redis quiz cache with AI-generated exercises"
+        description="Manage Redis quiz exercise pools"
+    )
+
+    parser.add_argument(
+        "action",
+        choices=["fill", "clear"],
+        help="Fill or clear the selected quiz pool"
     )
 
     parser.add_argument(
         "src",
         type=str.lower,
-        choices=["en", "ru", "uk", "de", "fr", "es", "it", "pl"],
-        help="Exercise language (en, ru, uk, de, fr, es, it, pl)"
+        choices=LANGUAGES,
+        help="Exercise language"
     )
 
     parser.add_argument(
         "level",
         type=str.upper,
-        choices=["A1", "A2", "B1", "B2", "C1", "C2"],
-        help="CEFR language level"
+        choices=LEVELS,
+        help="CEFR level"
+    )
+
+    parser.add_argument(
+        "interface_lang",
+        type=str.lower,
+        choices=LANGUAGES,
+        help="Language of explanations"
     )
 
     return parser.parse_args()
 
 
-async def main(src: str, level: str):
+async def fill_pool(src: str, level: str, interface_lang: str):
 
     req = SentencesQuizRequest(
         source_lang=src,
         level=level,
-        interface_lang="en",
+        interface_lang=interface_lang,
     )
 
-    count = await get_quiz_count(src, level)
+    count = await get_quiz_count(src, level, interface_lang)
 
-    print(f"[QUIZ CACHE] {src}/{level}: {count}/{POOL_LIMIT}")
+    print(f"[QUIZ CACHE] Pool: {src}/{level}/{interface_lang}")
+    print(f"[QUIZ CACHE] Current: {count}/{POOL_LIMIT}")
 
     if count >= POOL_LIMIT:
         print("[QUIZ CACHE] Pool already full")
@@ -60,7 +81,7 @@ async def main(src: str, level: str):
     # Дополнительные попытки на случай дубликатов
     for _ in range(POOL_LIMIT * 2):
 
-        count = await get_quiz_count(src, level)
+        count = await get_quiz_count(src, level, interface_lang)
 
         if count >= POOL_LIMIT:
             break
@@ -72,26 +93,65 @@ async def main(src: str, level: str):
         ).model_dump()
 
         saved = await save_cached_quiz(
-            src, level, quiz
+            src,
+            level,
+            interface_lang,
+            quiz
         )
 
         if saved:
-            print(f"[QUIZ CACHE] Saved: {count + 1}/{POOL_LIMIT}")
+            print(
+                f"[QUIZ CACHE] Saved: "
+                f"{count + 1}/{POOL_LIMIT}"
+            )
         else:
-            print("[QUIZ CACHE] Duplicate or pool limit reached")
+            print("[QUIZ CACHE] Duplicate or pool full")
 
-    count = await get_quiz_count(src, level)
+    count = await get_quiz_count(src, level, interface_lang)
 
-    print(f"[QUIZ CACHE] Finished: {src}/{level} — {count}/{POOL_LIMIT}")
+    print(
+        f"[QUIZ CACHE] Finished: "
+        f"{src}/{level}/{interface_lang} — {count}/{POOL_LIMIT}"
+    )
 
 
-async def run(src: str, level: str):
+async def clear_pool(src: str, level: str, interface_lang: str):
+
+    key = quiz_cache_key(src, level, interface_lang)
+
+    count = await get_quiz_count(src, level, interface_lang)
+
+    print(f"[QUIZ CACHE] Clearing pool: {key}")
+    print(f"[QUIZ CACHE] Exercises before deletion: {count}")
+
+    deleted = await redis.delete(key)
+
+    if deleted:
+        print(f"[QUIZ CACHE] Pool cleared: {key}")
+    else:
+        print("[QUIZ CACHE] Pool already empty or missing")
+
+
+async def run(action: str, src: str, level: str, interface_lang: str):
     try:
-        await main(src, level)
+        if action == "fill":
+            await fill_pool(src, level, interface_lang)
+
+        elif action == "clear":
+            await clear_pool(src, level, interface_lang)
+
     finally:
         await redis.aclose()
 
 
 if __name__ == "__main__":
     args = parse_args()
-    asyncio.run(run(args.src, args.level))
+
+    asyncio.run(
+        run(
+            args.action,
+            args.src,
+            args.level,
+            args.interface_lang,
+        )
+    )

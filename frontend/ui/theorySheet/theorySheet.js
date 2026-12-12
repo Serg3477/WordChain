@@ -1,4 +1,5 @@
-import {t} from "../../shared/i18n/index.js";
+import { state } from "../../core/state.js";
+import { t, getTheoryText } from "../../shared/i18n/index.js";
 
 
 let modalEl = null;
@@ -33,10 +34,26 @@ export function theorySheetModal() {
         `;
         document.body.appendChild(modalEl);
 
-        renderTheoryText(
-            modalEl.querySelector(".theory-text"),
-            t("quizModal", "theory_text")
-        );
+        const sourceLang = state.sourceLang;
+        // const theoryKey = `theory_text_${sourceLang}`;
+
+        // renderTheoryText(
+        //     modalEl.querySelector(".theory-text"),
+        //     getTheoryText("quizModal", theoryKey)
+        // );
+
+        const theoryText = getTheoryText();
+
+        const container = modalEl.querySelector(".theory-text");
+
+        if (theoryText) {
+            renderTheoryText(container, theoryText);
+        } else {
+            container.textContent = t(
+                "quizModal",
+                "theory_unavailable"
+            );
+        }
 
         modalEl.querySelector(".theory-ok").onclick = () => {
             closeModal();
@@ -60,6 +77,8 @@ export function theorySheetModal() {
 
 
         function renderTheoryText(container, text) {
+
+
             const lines = text.split("\n");
             for (const line of lines) {
                 if (!line.trim()) continue;

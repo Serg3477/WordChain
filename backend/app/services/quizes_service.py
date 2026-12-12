@@ -11,142 +11,32 @@ from app.schemas.quizes import SentencesQuizResponse
 from app.utils.cache import redis
 from app.utils.quiz_cache import POOL_LIMIT, get_cached_quiz, get_quiz_count, save_cached_quiz, quiz_cache_key
 
+from app.services.quiz_prompts.english import build_english_quiz_prompt
+from app.services.quiz_prompts.german import build_german_quiz_prompt
+from app.services.quiz_prompts.french import build_french_quiz_prompt
+
 
 # Генерация ИИ quiz предложения
 async def generate_quiz_sentence(req):
     src = _normalize_lang(req.source_lang, default="auto")
-    interface_lang = _normalize_lang(req.interface_lang, default="auto")
 
+    PROMPT_BUILDERS = {
+        "en": build_english_quiz_prompt,
+        "de": build_german_quiz_prompt,
+        "fr": build_french_quiz_prompt,
+    }
 
-    prompt = f"""
-        You are a professional grammar exercise generator
-        for a language-learning application.
-        
-        Generate exactly ONE {src} grammar exercise.
-        
-        PARAMETERS:
-        - CEFR level: {req.level}
-        - Source language: {src}
-        
-        Generate the sentence in the language specified by src.
-        Adapt vocabulary and grammar complexity to the CEFR level.
-        
-        TASK:
-        Generate a natural sentence testing the correct
-        auxiliary construction and main verb form.
-        
-        Use different tenses appropriate for the learner's level,
-        including Simple, Continuous, Perfect, Perfect Continuous,
-        and Passive Voice constructions.
-        
-        The sentence must contain enough context to clearly identify
-        the intended grammatical construction.
-        
-        TEMPLATE:
-        
-        - Return the sentence in the "template" field.
-        - Replace the auxiliary construction with {{{{auxiliary}}}}.
-        - Replace the main verb with {{{{verb}}}}.
-        - Include exactly TWO named markers.
-        - Each marker must occur exactly once.
-        - Markers may appear anywhere in the sentence.
-        - Words may appear between markers.
-        - Preserve natural English word order.
-        - Use affirmative, negative, and interrogative sentences.
-        - Do not reveal the tense name.
-        
-        SIMPLE TENSES:
-        
-        Affirmative Present Simple and Past Simple may not need
-        an auxiliary verb.
-        
-        In such cases:
-        - Keep the {{{{auxiliary}}}} marker.
-        - Use "NONE" as its correct answer.
-        - Include "NONE" among its answer options.
-        - "NONE" means that the marker inserts no word.
-        
-        ANSWERS:
-        
-        Return an "answers" object.
-        
-        Each key must match a marker name in "template".
-        
-        For each marker:
-        - Provide exactly 4 unique string options.
-        - Include exactly one intended correct answer.
-        - Provide 3 plausible distractors.
-        - Randomize the order of options.
-        
-        For the verb marker, all options must be valid grammatical
-        forms of the same lexical verb.
-        Choose verbs having at least 4 distinct written forms.
-        
-        REPLACEMENTS:
-        
-        Return a "replacements" object.
-        
-        - Keys must match the marker names.
-        - Values must be the correct answers.
-        - Each value must appear in the corresponding answers array.
-        - "NONE" represents an empty insertion.
-        
-        
-        EXPLANATION:
+    builder = PROMPT_BUILDERS.get(src)
 
-        Return an additional "explanation" field.
+    if builder is None:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported quiz language: {src}"
+        )
 
-        Requirements:
-        - Write 1–2 short sentences (20–40 words).
-        - Explain the contextual clues that determine
-          the correct grammatical construction.
-        - Do NOT explicitly name the grammatical tense
-          or construction (e.g., Past Perfect, Passive Voice).
-        - Do NOT reveal the correct auxiliary or verb forms.
-        - Refer to relevant time expressions, sequence
-          of events, duration, or other contextual clues.
-        - Use clear language appropriate for CEFR level {req.level}.
-        - Write the explanation in {interface_lang}.
-        - The explanation must be useful as a learning hint
-          after an incorrect answer.
+    prompt = builder(req)
 
-        
-        VALIDATION:
-        
-        1. Exactly two distinct markers are required.
-        2. Every marker must have an answers array.
-        3. Every marker must have a correct replacement.
-        4. Each answers array must contain exactly 4 unique values.
-        5. Substituting correct replacements must produce a natural,
-           grammatically correct English sentence.
-        6. No other offered answer combination should be equally
-           correct in the given context.
-        7. The exercise must match CEFR level {req.level}.
-        8. The explanation must be consistent with the
-         correct replacements and must not reveal them directly.
-        
-            
-        OUTPUT:
-
-        Return ONLY valid JSON with this exact structure:
-
-        {{
-          "template": "By the time we arrived, the train {{{{auxiliary}}}} already {{{{verb}}}}.",
-          "answers": {{
-            "auxiliary": ["was", "had", "has", "will have"],
-            "verb": ["leave", "left", "leaving", "leaves"]
-          }},
-          "replacements": {{
-            "auxiliary": "had",
-            "verb": "left"
-          }},
-          "explanation": "The train's departure happened before our arrival. The phrase 'by the time' establishes the order of these two events."
-        }}
-
-        No Markdown, no text outside JSON, and no additional fields.
-    """
-
-
+    # Общая генерация через OpenAI
     res = await _ask_text(prompt, max_tokens=2000, reasoning_effort="low")
 
     print("===== QUIZ AI RESPONSE =====", flush=True)
@@ -174,14 +64,14 @@ async def generate_quiz_sentence(req):
 
 
 # Взятие объекта предложения из кеша (первоначально)
-
 async def quiz_sentence(req, background_tasks: BackgroundTasks):
     src = _normalize_lang(req.source_lang, default="auto")
     level = req.level
+    interface_lang = _normalize_lang(req.interface_lang, default="auto")
 
     # 1. Пробуем взять готовое предложение из Redis
     try:
-        cached = await get_cached_quiz(src, level)
+        cached = await get_cached_quiz(src, level, interface_lang)
 
         if cached is not None:
             try:
@@ -217,7 +107,7 @@ async def quiz_sentence(req, background_tasks: BackgroundTasks):
 
     # 3. Сохраняем полученное предложение
     try:
-        saved = await save_cached_quiz(src, level, quiz)
+        saved = await save_cached_quiz(src, level, interface_lang, quiz)
 
         backend_logger.info(f"[QUIZ CACHE] Saved: {saved}")
 
@@ -241,9 +131,10 @@ async def refill_quiz_pool(req):
 
     src = _normalize_lang(req.source_lang, default="auto")
     level = req.level
+    interface_lang = _normalize_lang(req.interface_lang, default="en")
 
     # Один генератор на один пул одновременно
-    lock_key = f"{quiz_cache_key(src, level)}:refill_lock"
+    lock_key = f"{quiz_cache_key(src, level, interface_lang)}:refill_lock"
 
     lock = redis.lock(
         lock_key,
@@ -261,7 +152,7 @@ async def refill_quiz_pool(req):
             return
 
         # Повторно проверяем размер пула под блокировкой
-        count = await get_quiz_count(src, level)
+        count = await get_quiz_count(src, level, interface_lang)
 
         if count >= POOL_LIMIT:
             backend_logger.info(f"[QUIZ CACHE] Pool full: {count}/{POOL_LIMIT}")
@@ -275,10 +166,10 @@ async def refill_quiz_pool(req):
         # Проверяем структуру ответа AI
         quiz = SentencesQuizResponse.model_validate( result ).model_dump()
 
-        saved = await save_cached_quiz(src, level, quiz)
+        saved = await save_cached_quiz(src, level, interface_lang, quiz)
 
         if saved:
-            new_count = await get_quiz_count(src, level)
+            new_count = await get_quiz_count(src, level, interface_lang)
 
             backend_logger.info(f"[QUIZ CACHE] Refill success: " f"{count} -> {new_count}")
         else:
