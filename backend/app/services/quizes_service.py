@@ -14,6 +14,9 @@ from app.utils.quiz_cache import POOL_LIMIT, get_cached_quiz, get_quiz_count, sa
 from app.services.quiz_prompts.english import build_english_quiz_prompt
 from app.services.quiz_prompts.german import build_german_quiz_prompt
 from app.services.quiz_prompts.french import build_french_quiz_prompt
+from app.services.quiz_prompts.spanish import build_spanish_quiz_prompt
+from app.services.quiz_prompts.italian import build_italian_quiz_prompt
+from app.services.quiz_prompts.polish import build_polish_quiz_prompt
 
 
 # Генерация ИИ quiz предложения
@@ -24,6 +27,9 @@ async def generate_quiz_sentence(req):
         "en": build_english_quiz_prompt,
         "de": build_german_quiz_prompt,
         "fr": build_french_quiz_prompt,
+        "es": build_spanish_quiz_prompt,
+        "it": build_italian_quiz_prompt,
+        "pl": build_polish_quiz_prompt,
     }
 
     builder = PROMPT_BUILDERS.get(src)

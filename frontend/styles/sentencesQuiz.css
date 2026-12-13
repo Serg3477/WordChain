@@ -29,6 +29,11 @@
     margin-bottom: 20px;
 }
 
+/* Отступ между соседними пропусками */
+.sq-blank + .sq-blank {
+    margin-left: 8px;
+}
+
 .sq-blank {
     display: inline;
     white-space: nowrap;
