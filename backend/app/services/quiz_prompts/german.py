@@ -165,6 +165,19 @@ def build_german_quiz_prompt(req) -> str:
             - The explanation must be useful as a learning hint
               after an incorrect answer.
     
+    
+            VARIETY AND CREATIVITY:
+            
+            - Generate diverse, imaginative and natural everyday situations.
+            - Vary subjects, names, occupations, activities, locations,
+              time references, sentence structures and grammatical topics.
+            - Use different tenses, verb forms and grammatical constructions.
+            - Avoid repetitive patterns, stereotyped sentences and
+              merely replacing names or words in the same sentence structure.
+            - Do not imitate the example sentence in this prompt.
+            - Keep the exercise short, clear and grammatically unambiguous.
+
+    
             VALIDATION:
     
             1. Exactly two distinct markers are required.
