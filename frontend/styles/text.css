@@ -63,13 +63,29 @@
 .text-translation {
   margin-left: 40px;
   margin-right: 30px;
-  margin-bottom: 60px;
+  margin-bottom: 90px;
   text-indent: 20px; /* или 1.5em (абзац) */
 }
 
 .highlight {
   color: #0d05ff; /* насыщенный синий */
   font-weight: 600;
+}
+
+.text-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+.text-loading img {
+    width: 36px;
+    height: 36px;
+}
+
+.text-loading.hidden {
+    display: none;
 }
 
 .btn-block {

@@ -128,6 +128,7 @@ class SaveTextRequest(BaseModel):
     user_id: int
     text: str
     text_translation: str
+    words: list[str]
 
 class SaveTextResponse(BaseModel):
     result: str

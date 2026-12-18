@@ -10,8 +10,6 @@ class SetRepository:
         obj = Set(
             user_id=user_id,
             name=name,
-            description=description,
-            created_at=datetime.now(),
         )
         session.add(obj)
         await session.commit()

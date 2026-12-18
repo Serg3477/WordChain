@@ -25,7 +25,13 @@ async def get_text(req: SetTextRequest):
             )
         )
         set_row = result.scalar_one_or_none()
-    if set_row and set_row.generated_text and set_row.text_translation:
+    if (
+            set_row
+            and set_row.generated_text
+            and set_row.text_translation
+            and set_row.description is not None
+            and sorted(set_row.description) == sorted(req.words)
+    ):
         backend_logger.info(f"Get text success from set savings: {req.set_id}  user: {req.user_id}")
         return SetTextResponse(text=set_row.generated_text or "", text_translation=set_row.text_translation or "")
 
@@ -50,7 +56,7 @@ async def get_renew_text(req: SetTextRequest):
         text_translation=res["text_translation"]
     )
 
-@save_text_router.put("/save_text", response_model=SaveTextResponse)
+@save_text_router.put("/save_text", response_model=SaveTextRequest)
 async def save_text(req: SaveTextRequest):
     backend_logger.info(f"Save Text attempt: for user {req.user_id}, for set {req.set_id}")
     async with async_session() as session:

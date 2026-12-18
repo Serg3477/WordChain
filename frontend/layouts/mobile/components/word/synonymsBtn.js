@@ -1,6 +1,6 @@
 import { wordRequest } from "../../../../api/word.js";
 import { BaseButton } from "../../../../ui/baseButton/baseButton.js";
-import { logError } from "../../../../utils/logger/logger.js";
+import { logError, logInfo } from "../../../../utils/logger/logger.js";
 import { normalizeList } from "../../../../shared/wordHelpers.js";
 import { t } from "../../../../shared/i18n/index.js"
 
@@ -13,12 +13,21 @@ export function renderSynonyms(result) {
 }
 
 export function createSynonymsBtn(appState, id) {
-  return new BaseButton({
+  let isLoading = false;
+  const synonymsBtn = new BaseButton({
     label: t("word", "synonyms_btn"),
     type: "word-nav-btn ui-btn",
     icon: `<img src="/assets/icons/Link.png" alt="💾">`,
     action: "click",
     handler: async () => {
+      logInfo("Synonyms button clicked");
+
+      if (isLoading) return;
+            isLoading = true;
+            const icon = synonymsBtn.querySelector("img");
+            synonymsBtn.disabled = true;
+            if (icon) icon.src = "/assets/icons/Waiting.gif";
+
       try {
         const res = await wordRequest({
           endpoint: "/get_synonyms",
@@ -30,7 +39,12 @@ export function createSynonymsBtn(appState, id) {
         appState.setField("synonyms", res.synonyms);
       } catch (e) {
         logError("Synonyms fetch failed", { error: e.message });
+      } finally {
+                if (icon) icon.src = "/assets/icons/Link.png";
+                synonymsBtn.disabled = false;
+                isLoading = false;
       }
     },
   }).render();
+  return synonymsBtn;
 }

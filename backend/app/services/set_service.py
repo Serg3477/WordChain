@@ -1,6 +1,6 @@
 import asyncio
 import json
-
+import random
 from fastapi import HTTPException
 from sqlalchemy import select, func, update
 from datetime import datetime
@@ -86,13 +86,11 @@ async def create_set_from_last_words(session, user_id: int, words: list[dict]):
     next_number = last_number + 1
 
     name = f"Set-{next_number}"
-    description = f"Создан {datetime.now().strftime('%Y-%m-%d %H:%M')}"
 
     new_set = await SetRepository.create(
         session=session,
         user_id=user_id,
         name=name,
-        description=description
     )
 
     backend_logger.info(f"[SET] Created set {new_set.id} for user {user_id}")
@@ -230,21 +228,72 @@ async def set_rename(session, req: SetDeleteRequest):
     }
 
 async def get_text_for_set(req: SetTextRequest):
-    prompt = (
-        f"Write a coherent, natural, engaging text in {req.source_lang}."
-        f"The text must be a single story or explanation on any topic, not a list of sentences."
-        f"Use ALL of these words naturally inside the text, in mixed order, optionally repeating some of them: {req.words}."
-        f"Use each word MULTIPLE times throughout the text, not just once."
-        f"Distribute the words evenly across all sentences so that every sentence contains at least one of these words."
-        f"Do NOT explain the words."
-        f"Do NOT define the words."
-        f"Do NOT create separate sentences for each word."
-        f"Write a single flowing text of {req.text_size} sentences."
-        f"The text must match CEFR level {req.level}."
-        f"Each sentence must be short and concise, no longer than 12–18 words."
-        f"Return only the text."
-    )
-    text = await _ask_text(prompt, max_tokens=1000, reasoning_effort="medium")
+    topics = [
+        "an ordinary day with an unexpected but realistic problem",
+        "a workplace situation",
+        "a journey or travel experience",
+        "a scientific or technological discovery",
+        "a family or friendship situation",
+        "solving a practical problem",
+        "an interesting historical event",
+        "an educational explanation of a real-world phenomenon",
+    ]
+
+    topic = random.choice(topics)
+
+    prompt = f"""
+        You are a professional writer of graded reading materials
+        for foreign language learners.
+    
+        Write a natural, engaging and logically consistent text
+        in {req.source_lang} at CEFR level {req.level}.
+    
+        TARGET WORDS:
+        {req.words}
+    
+        CONTENT AND LOGIC:
+        - Write one coherent story or explanation, not separate examples.
+        - Choose a realistic, interesting situation with a clear purpose.
+        - Develop events logically, with understandable causes and consequences.
+        - Characters must behave naturally and make believable decisions.
+        - All events, objects and interactions must make sense in context.
+        - Prefer realistic situations involving everyday life, work,
+          travel, relationships, technology, discoveries or practical problems.
+        - Avoid surrealism, absurd events, random plot twists and
+          artificial connections between unrelated objects.
+        - Make the text interesting through its events, observations
+          or characters, not through impossible or bizarre situations.
+        - Use this general topic: {topic}  
+    
+        VOCABULARY:
+        - Include ALL target words naturally, in mixed order.
+        - Use each target word at least once, with appropriate grammar.
+        - Repeat target words when repetition fits naturally.
+        - If the words seem unrelated, find a plausible common context.
+        - Never sacrifice logical consistency just to include a word.
+        - Do not define, explain or separately list the target words.
+    
+        VARIETY:
+        - Choose a fresh and distinct topic, setting and storyline.
+        - Vary characters, occupations, locations and narrative perspectives.
+        - Do not always use a named protagonist.
+        - Avoid formulaic plots and stereotypical storytelling patterns.
+    
+        STRUCTURE:
+        - Write exactly {req.text_size} sentences.
+        - Use language and grammar appropriate to CEFR level {req.level}.
+        - Keep sentences concise, preferably 8–16 words, maximum 18.
+        - Give the text a meaningful beginning, development and ending.
+    
+        FINAL CHECK:
+        Before responding, verify that the entire text is realistic,
+        coherent, meaningful and grammatically correct.
+        Rewrite any sentence that sounds artificial or illogical.
+    
+        Return only the finished text.
+    """
+
+    text = await _ask_text(prompt, max_tokens=2000, reasoning_effort="medium")
     backend_logger.info(f"[GET TEXT] Final result text: {text}")
     return text
 
@@ -257,7 +306,7 @@ async def get_translation_for_text(req: SetTextRequest, text):
         f"Do NOT add anything. "
         f"Return only the translated text."
     )
-    text_translation = await _ask_text(prompt, max_tokens=1000, reasoning_effort="low")
+    text_translation = await _ask_text(prompt, max_tokens=2000, reasoning_effort="low")
     backend_logger.info(f"[GET TEXT] Final result translation: {text_translation}")
     return text_translation
 
@@ -375,7 +424,8 @@ async def text_save(session, req: SetTextRequest):
         )
         .values(
             generated_text=req.text,
-            text_translation=req.text_translation
+            text_translation=req.text_translation,
+            description=sorted(req.words)
         )
     )
     await session.commit()

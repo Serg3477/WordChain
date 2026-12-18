@@ -39,7 +39,15 @@ export function doPause() {
   if (audio && !audio.paused) {
     audio.pause();
   }
-}  
+}
+
+export function doStop() {
+    if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.onended = null;
+    }
+}
 
   // ---------------------------
   // ПРОИГРЫВАТЕЛЬ АУДИО

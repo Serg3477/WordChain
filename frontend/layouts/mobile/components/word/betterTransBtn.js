@@ -1,7 +1,7 @@
 import { state } from "../../../../core/state.js"
 import { betterTransRequest } from "../../../../api/word.js";
 import { BaseButton } from "../../../../ui/baseButton/baseButton.js";
-import { logError } from "../../../../utils/logger/logger.js";
+import { logError, logInfo } from "../../../../utils/logger/logger.js";
 import { t } from "../../../../shared/i18n/index.js"
 
 
@@ -92,12 +92,21 @@ export function resultBetterTrans(result, appState) {
 }
 
 export function createBetterTransBtn(appState, id) {
-  return new BaseButton({
+  let isLoading = false;
+  const betterTransBtn = new BaseButton({
     label: t("word", "better_translation_btn"),
     type: "word-nav-btn ui-btn",
     icon: `<img src="/assets/icons/Fire.png" alt="◀">`,
     action: "click",
     handler: async () => {
+       logInfo("Better Translation button clicked");
+
+      if (isLoading) return;
+            isLoading = true;
+            const icon = betterTransBtn.querySelector("img");
+            betterTransBtn.disabled = true;
+            if (icon) icon.src = "/assets/icons/Waiting.gif";
+
       try {
         const result = await betterTransRequest({
           endpoint: "/get_better_translation",
@@ -111,7 +120,12 @@ export function createBetterTransBtn(appState, id) {
       } catch (e) {
         logError("Better translation failed", { error: e.message });
         return;
+      } finally {
+                if (icon) icon.src = "/assets/icons/Fire.png";
+                betterTransBtn.disabled = false;
+                isLoading = false;
       }
     },
   }).render();
+  return betterTransBtn;
 }

@@ -95,6 +95,18 @@ export function renderTranslator() {
       output,
       translationState,
       renderTranslationOutput,
+      setLoading: (loading, showLoading = true) => {
+        if (!translateBtn) return;
+
+        translateBtn.disabled = loading;
+
+        const icon = translateBtn.querySelector("img");
+
+        if (icon) { icon.src = loading && showLoading
+                ? "/assets/icons/Waiting.gif"
+                : "/assets/icons/Text.png";
+        }
+    }
     });
 
     placeholder.addEventListener("keydown", (event) => {
@@ -115,7 +127,8 @@ export function renderTranslator() {
 
     setupEraseInput(placeholder, eraseContainer);
 
-    buttonsRow.appendChild(createTranslateBtn(doTranslate));
+    let translateBtn = createTranslateBtn(doTranslate);
+    buttonsRow.appendChild(translateBtn);
     buttonsRow.appendChild(createSaveBtn(translationState));
     buttonsRow.appendChild(createAnyWordBtn({ placeholder, doTranslate }));
     buttonsRow.appendChild(createVoiceBtn(placeholder));

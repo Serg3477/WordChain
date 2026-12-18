@@ -1,7 +1,7 @@
 import { state } from "../../../../core/state.js";
 import { wordRequest } from "../../../../api/word.js";
 import { BaseButton } from "../../../../ui/baseButton/baseButton.js";
-import { logError } from "../../../../utils/logger/logger.js";
+import {logError, logInfo} from "../../../../utils/logger/logger.js";
 import { voiceWord } from "../../../../api/audio.js"
 import { doVoice } from "../../../../shared/voice.js";
 import { t } from "../../../../shared/i18n/index.js"
@@ -48,12 +48,20 @@ export function resultSentences(result, appState) {
 }
 
 export function createSentencesBtn(appState, id) {
-  return new BaseButton({
+  let isLoading = false;
+  const sentencesBtn = new BaseButton({
     label: t("word", "sentences_btn"),
     type: "word-nav-btn ui-btn",
     icon: `<img src="/assets/icons/List.png" alt="🌐">`,
     action: "click",
     handler: async () => {
+      logInfo("Sentences button clicked");
+      if (isLoading) return;
+            isLoading = true;
+            const icon = sentencesBtn.querySelector("img");
+            sentencesBtn.disabled = true;
+            if (icon) icon.src = "/assets/icons/Waiting.gif";
+
       try {
         const res = await wordRequest({
           endpoint: "/get_sentences",
@@ -66,7 +74,12 @@ export function createSentencesBtn(appState, id) {
       } catch (e) {
         logError("Sentences fetch failed", { error: e.message });
         return;
+      } finally {
+                if (icon) icon.src = "/assets/icons/List.png";
+                sentencesBtn.disabled = false;
+                isLoading = false;
       }
     },
   }).render();
+  return sentencesBtn;
 }

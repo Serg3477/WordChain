@@ -46,6 +46,7 @@ export function renderSentencesQuiz() {
     const answersContainer = screen.querySelector(".sq-answers-container");
 
 
+
     let result = null;
     let slotName1 = null;
     let slotName2 = null;
@@ -53,11 +54,13 @@ export function renderSentencesQuiz() {
     let slot2 = null;
     let firstChoise = false;
     let secondChoise = false;
+    let isSentenceLoading = false;
     let count = 1;
     let attemptKey = "";
     let explanation = "";
     let rightSentence ="";
     const maxAttempts = 2;
+
 
     const requestBtn = new BaseButton({
         label: t("sentenceQuiz", "get_sentence"),
@@ -67,9 +70,17 @@ export function renderSentencesQuiz() {
         handler: doRequestSentence
     }).render();
     screen.querySelector(".sq-button").replaceWith(requestBtn);
+    const buttonIcon = requestBtn.querySelector("img");
 
     async function doRequestSentence() {
         logInfo("Request Sentence button clicked");
+
+        // Если запрос уже выполняется — игнорируем повторный клик
+        if (isSentenceLoading) return;
+
+        // Блокируем новые запросы
+        isSentenceLoading = true;
+        buttonIcon.src = "/assets/icons/Waiting.gif";
 
         try {
             result = await sentenceQuizRequest();
@@ -79,7 +90,9 @@ export function renderSentencesQuiz() {
             console.log(result.replacements);
             console.log(result.explanation);
 
-            displaySentence(result);
+            if (result) {
+                displaySentence(result);
+            }
 
             count = 0;
 
@@ -92,7 +105,11 @@ export function renderSentencesQuiz() {
 
         } catch (e) {
             logError("Quiz Sentence request failed in UI", {error: e.message});
-            return;
+
+        } finally {
+        // Освобождаем блокировку, меняем иконку кнопки на изначальную при любом результате
+        isSentenceLoading = false;
+        buttonIcon.src = "/assets/icons/Check.png";
         }
     }
 

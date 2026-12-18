@@ -33,13 +33,14 @@ export async function textRequest ({endpoint, method, set_id, text_size, level, 
   
 }
 
-export async function textSave ({endpoint, method, set_id, text, textTranslation}) {
+export async function textSave ({endpoint, method, set_id, text, textTranslation, wordsArray}) {
 
     logInfo(`${endpoint.slice(1)} request shape`, {
       endpoint: endpoint,
       method: method,
       hasText: !!text,
       hasTranslation: !!textTranslation,
+      hasWords: !!wordsArray
     });
 
     try {
@@ -50,6 +51,7 @@ export async function textSave ({endpoint, method, set_id, text, textTranslation
             user_id: state.user.id,
             text: text,
             text_translation: textTranslation,
+            words: wordsArray
         },
       });
       logInfo(`${endpoint.slice(1)} response shape`, res);

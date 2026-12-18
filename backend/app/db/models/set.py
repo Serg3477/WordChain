@@ -3,6 +3,8 @@ from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 
 from app.db.base import Base
+from sqlalchemy.dialects.postgresql import ARRAY
+
 
 class Set(Base):
     __tablename__ = "sets"
@@ -11,7 +13,7 @@ class Set(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
 
     name = Column(String(100), nullable=False)
-    description = Column(String(255), nullable=True)
+    description = Column(ARRAY(String), nullable=True)
 
     generated_text = Column(String, nullable=True)
     text_translation = Column(String, nullable=True)
