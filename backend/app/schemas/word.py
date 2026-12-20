@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime
+from sqlalchemy import Column, String
 
 
 # -----------------------------
@@ -17,6 +18,8 @@ class TranslationJSON(BaseModel):
 
 class WordBase(BaseModel):
     word: str = Field(..., max_length=100)
+    source_lang: str = Field(..., max_length=16)
+    target_lang: str = Field(..., max_length=16)
     translation: str = Field(..., max_length=255)
     translation_json: Optional[TranslationJSON] = Field(default_factory=TranslationJSON)
     part_of_speech: Optional[str] = Field(None, max_length=50)
@@ -58,9 +61,9 @@ class TranslationRequest(BaseModel):
 
 class TranslationResponse(BaseModel):
     word: str
-    translation: str = None
-    transcription: Optional[str] = None
-    part_of_speech: Optional[str] = None
+    translation: str
+    transcription: Optional[str]
+    part_of_speech: Optional[str]
 
 
 # -----------------------------

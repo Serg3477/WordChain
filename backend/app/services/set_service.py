@@ -22,7 +22,7 @@ from app.utils.cache_hash import make_cache_hash
 SET_SIZE = 6
 
 
-async def check_and_create_set(user_id: int):
+async def check_and_create_set(user_id: int, source_lang: str, target_lang: str):
     """
         Сравнивает все слова пользователя со словами, уже входящими в сеты.
         Разница попадает в unassigned_words.
@@ -34,7 +34,11 @@ async def check_and_create_set(user_id: int):
     async with async_session() as session:
         all_words_result = await session.execute(
             select(Word.id, Word.word)
-            .where(Word.user_id == user_id)
+            .where(
+                  Word.user_id == user_id,
+                   Word.source_lang == source_lang,
+                   Word.target_lang == target_lang
+            )
             .order_by(Word.id.asc())
         )
         all_words = all_words_result.all()
@@ -56,9 +60,15 @@ async def check_and_create_set(user_id: int):
             f"[SET] User {user_id} unassigned words: {[w['id'] for w in unassigned_words]}"
         )
 
-        if len(unassigned_words) == SET_SIZE:
-            await create_set_from_last_words(session, user_id, unassigned_words)
-            unassigned_words = []
+        if len(unassigned_words) >= SET_SIZE:
+            await create_set_from_last_words(
+                session = session,
+                user_id = user_id,
+                words = unassigned_words[:SET_SIZE],
+                source_lang = source_lang,
+                target_lang = target_lang
+            )
+            unassigned_words = unassigned_words[SET_SIZE:]
 
         backend_logger.info(
             f"[SET] check_and_create_set finished for user {user_id}, "
@@ -67,7 +77,7 @@ async def check_and_create_set(user_id: int):
 
         return unassigned_words
 
-async def create_set_from_last_words(session, user_id: int, words: list[dict]):
+async def create_set_from_last_words(session, user_id: int, words: list[dict], source_lang: str, target_lang: str):
     """
         Создаёт новый сет из переданного списка words.
         Список должен быть длиной SET_SIZE.
@@ -88,9 +98,11 @@ async def create_set_from_last_words(session, user_id: int, words: list[dict]):
     name = f"Set-{next_number}"
 
     new_set = await SetRepository.create(
-        session=session,
-        user_id=user_id,
-        name=name,
+        session = session,
+        user_id = user_id,
+        name = name,
+        source_lang = source_lang,
+        target_lang = target_lang
     )
 
     backend_logger.info(f"[SET] Created set {new_set.id} for user {user_id}")
@@ -109,7 +121,7 @@ async def create_set_from_last_words(session, user_id: int, words: list[dict]):
     return new_set
 
 
-async def get_user_sets(session, name: str):
+async def get_user_sets(session, name: str, source_lang: str, target_lang: str):
     """
         Возвращает:
         - sets
@@ -123,10 +135,14 @@ async def get_user_sets(session, name: str):
             "unassigned_words": []
         }
 
-    unassigned_words = await check_and_create_set(user.id)
+    unassigned_words = await check_and_create_set(user.id, source_lang, target_lang)
 
     sets_result = await session.scalars(
-        select(Set).where(Set.user_id == user.id)
+        select(Set).where(
+            Set.user_id == user.id,
+            Set.source_lang == source_lang,
+            Set.target_lang == target_lang
+        )
     )
     sets = list(sets_result)
 
@@ -386,11 +402,7 @@ async def renew_text(req: SetTextRequest):
     )
 
     text = json.loads(text_raw) if text_raw else None
-    text_translation = (
-        json.loads(translation_raw)
-        if translation_raw
-        else None
-    )
+    text_translation = json.loads(translation_raw) if translation_raw else None
 
     # Если какой-то вариант повреждён/неполный —
     # создаём новый
@@ -399,10 +411,7 @@ async def renew_text(req: SetTextRequest):
 
         text = await get_text_for_set(req)
 
-        text_translation = await get_translation_for_text(
-            req,
-            text
-        )
+        text_translation = await get_translation_for_text(req, text)
 
         await save_text_cache_variant(
             base_key=base_key,

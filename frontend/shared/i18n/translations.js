@@ -41,7 +41,7 @@ export const translations = {
     },
 
     sets: {
-        sets_title: "'s sets",
+        sets_title: " sets",
         no_sets_yet: "No sets yet",
         notification_word_delete: "Word deleted!",
         notification_set_delete: "Set deleted: ",
@@ -53,7 +53,16 @@ export const translations = {
         rename_set_question: "Do you want to rename this set?",
         delete_set_question1: "Do you want to delete this set:",
         delete_set_question2: "This will delete all words in this set.",
-        delete_set_question3: "You can remove the words before deleting the set."
+        delete_set_question3: "You can remove the words before deleting the set.",
+
+        sets_title_en: "English word sets",
+        sets_title_de: "German word sets",
+        sets_title_fr: "French word sets",
+        sets_title_es: "Spanish word sets",
+        sets_title_it: "Italian word sets",
+        sets_title_pl: "Polish word sets",
+        sets_title_ua: "Ukrainian word sets",
+        sets_title_ru: "Russian word sets",
     },
 
     text: {
@@ -117,7 +126,9 @@ export const translations = {
     appMenu: {
         translation_label: "Translation",
         sets_label: "Sets",
-        exercise_label: "Exercises",
+        exercise_label: "Practice",
+        sentence_label: "Sentence Practice",
+        word_label: "Vocabulary Practice",
         exams_label: "Exams",
         settings_label: "Settings"
     },
@@ -262,7 +273,16 @@ export const translations = {
       rename_set_question: "Хочете перейменувати цей сет?",
       delete_set_question1: "Хочете видалити цей сет:",
       delete_set_question2: "Це видалить усі слова в цьому сеті.",
-      delete_set_question3: "Ви можете видалити слова перед видаленням сету."
+      delete_set_question3: "Ви можете видалити слова перед видаленням сету.",
+
+      sets_title_en: "Добірки слів англійською",
+      sets_title_de: "Добірки слів німецькою",
+      sets_title_fr: "Добірки слів французькою",
+      sets_title_es: "Добірки слів іспанською",
+      sets_title_it: "Добірки слів італійською",
+      sets_title_pl: "Добірки слів польською",
+      sets_title_ua: "Добірки слів українською",
+      sets_title_ru: "Добірки слів російською",
     },
 
     text: {
@@ -332,7 +352,9 @@ export const translations = {
     appMenu: {
       translation_label: "Переклад",
       sets_label: "Сети",
-      exercise_label: "Вправи",
+      exercise_label: "Практика",
+      sentence_label: "Практика речень",
+      word_label: "Словникова практика",
       exams_label: "Тести",
       settings_label: "Налаштування"
     },
@@ -479,7 +501,16 @@ export const translations = {
       rename_set_question: "Хотите переименовать этот сет?",
       delete_set_question1: "Хотите удалить этот сет:",
       delete_set_question2: "Это удалит все слова в этом сете.",
-      delete_set_question3: "Вы можете удалить слова перед удалением сета."
+      delete_set_question3: "Вы можете удалить слова перед удалением сета.",
+
+      sets_title_en: "Наборы слов на английском",
+      sets_title_de: "Наборы слов на немецком",
+      sets_title_fr: "Наборы слов на французском",
+      sets_title_es: "Наборы слов на испанском",
+      sets_title_it: "Наборы слов на итальянском",
+      sets_title_pl: "Наборы слов на польском",
+      sets_title_ua: "Наборы слов на украинском",
+      sets_title_ru: "Наборы слов на русском",
     },
 
     text: {
@@ -550,7 +581,9 @@ export const translations = {
     appMenu: {
       translation_label: "Перевод",
       sets_label: "Сеты",
-      exercise_label: "Упражнения",
+      exercise_label: "Практика",
+      sentence_label: "Практика предложений",
+      word_label: "Словарная практика",
       exams_label: "Тесты",
       settings_label: "Настройки"
     },
@@ -697,7 +730,16 @@ export const translations = {
       rename_set_question: "Möchten Sie dieses Set umbenennen?",
       delete_set_question1: "Möchten Sie dieses Set löschen:",
       delete_set_question2: "Dadurch werden alle Wörter in diesem Set gelöscht.",
-      delete_set_question3: "Sie können die Wörter vor dem Löschen des Sets entfernen."
+      delete_set_question3: "Sie können die Wörter vor dem Löschen des Sets entfernen.",
+
+      sets_title_en: "Englische Vokabelsets",
+      sets_title_de: "Deutsche Vokabelsets",
+      sets_title_fr: "Französische Vokabelsets",
+      sets_title_es: "Spanische Vokabelsets",
+      sets_title_it: "Italienische Vokabelsets",
+      sets_title_pl: "Polnische Vokabelsets",
+      sets_title_ua: "Ukrainische Vokabelsets",
+      sets_title_ru: "Russische Vokabelsets",
     },
 
     text: {
@@ -767,7 +809,9 @@ export const translations = {
     appMenu: {
       translation_label: "Übersetzung",
       sets_label: "Sets",
-      exercise_label: "Übungen",
+      exercise_label: "Training",
+      sentence_label: "Satztraining",
+      word_label: "Wortschatztraining",
       exams_label: "Tests",
       settings_label: "Einstellungen"
     },
@@ -915,7 +959,16 @@ export const translations = {
         rename_set_question: "Voulez-vous renommer cet ensemble ?",
         delete_set_question1: "Voulez-vous supprimer cet ensemble :",
         delete_set_question2: "Cela supprimera tous les mots de cet ensemble.",
-        delete_set_question3: "Vous pouvez supprimer les mots avant de supprimer l’ensemble."
+        delete_set_question3: "Vous pouvez supprimer les mots avant de supprimer l’ensemble.",
+
+        sets_title_en: "Listes de mots en anglais",
+        sets_title_de: "Listes de mots en allemand",
+        sets_title_fr: "Listes de mots en français",
+        sets_title_es: "Listes de mots en espagnol",
+        sets_title_it: "Listes de mots en italien",
+        sets_title_pl: "Listes de mots en polonais",
+        sets_title_ua: "Listes de mots en ukrainien",
+        sets_title_ru: "Listes de mots en russe",
     },
 
     text: {
@@ -985,7 +1038,9 @@ export const translations = {
     appMenu: {
         translation_label: "Traduction",
         sets_label: "Ensembles",
-        exercise_label: "Exercices",
+        exercise_label: "Pratique",
+        sentence_label: "Pratique des phrases",
+        word_label: "Pratique du vocabulaire",
         exams_label: "Tests",
         settings_label: "Paramètres"
     },
@@ -1133,7 +1188,16 @@ export const translations = {
         rename_set_question: "¿Quieres renombrar este conjunto?",
         delete_set_question1: "Quieres eliminar este conjunto:",
         delete_set_question2: "Esto eliminará todas las palabras en este conjunto.",
-        delete_set_question3: "Puedes eliminar las palabras antes de borrar el conjunto."
+        delete_set_question3: "Puedes eliminar las palabras antes de borrar el conjunto.",
+
+        sets_title_en: "Listas de palabras en inglés",
+        sets_title_de: "Listas de palabras en alemán",
+        sets_title_fr: "Listas de palabras en francés",
+        sets_title_es: "Listas de palabras en español",
+        sets_title_it: "Listas de palabras en italiano",
+        sets_title_pl: "Listas de palabras en polaco",
+        sets_title_ua: "Listas de palabras en ucraniano",
+        sets_title_ru: "Listas de palabras en ruso",
     },
 
     text: {
@@ -1202,7 +1266,9 @@ export const translations = {
     appMenu: {
         translation_label: "Traducción",
         sets_label: "Conjuntos",
-        exercise_label: "Ejercicios",
+        exercise_label: "Práctica",
+        sentence_label: "Práctica de frases",
+        word_label: "Práctica de vocabulario",
         exams_label: "Exámenes",
         settings_label: "Configuración"
     },
@@ -1349,7 +1415,16 @@ export const translations = {
         rename_set_question: "Vuoi rinominare questo set?",
         delete_set_question1: "Vuoi eliminare questo set:",
         delete_set_question2: "Questo eliminerà tutte le parole nel set.",
-        delete_set_question3: "Puoi rimuovere le parole prima di eliminare il set."
+        delete_set_question3: "Puoi rimuovere le parole prima di eliminare il set.",
+
+        sets_title_en: "Set di parole in inglese",
+        sets_title_de: "Set di parole in tedesco",
+        sets_title_fr: "Set di parole in francese",
+        sets_title_es: "Set di parole in spagnolo",
+        sets_title_it: "Set di parole in italiano",
+        sets_title_pl: "Set di parole in polacco",
+        sets_title_ua: "Set di parole in ucraino",
+        sets_title_ru: "Set di parole in russo",
     },
 
     text: {
@@ -1419,7 +1494,9 @@ export const translations = {
     appMenu: {
         translation_label: "Traduzione",
         sets_label: "Set",
-        exercise_label: "Esercizi",
+        exercise_label: "Pratica",
+        sentence_label: "Pratica delle frasi",
+        word_label: "Pratica del vocabolario",
         exams_label: "Test",
         settings_label: "Impostazioni"
     },
@@ -1566,7 +1643,16 @@ export const translations = {
         rename_set_question: "Czy chcesz zmienić nazwę tego zestawu?",
         delete_set_question1: "Czy chcesz usunąć ten zestaw:",
         delete_set_question2: "Spowoduje to usunięcie wszystkich słów w tym zestawie.",
-        delete_set_question3: "Możesz usunąć słowa przed usunięciem zestawu."
+        delete_set_question3: "Możesz usunąć słowa przed usunięciem zestawu.",
+
+        sets_title_en: "Zestawy słów po angielsku",
+        sets_title_de: "Zestawy słów po niemiecku",
+        sets_title_fr: "Zestawy słów po francusku",
+        sets_title_es: "Zestawy słów po hiszpańsku",
+        sets_title_it: "Zestawy słów po włosku",
+        sets_title_pl: "Zestawy słów po polsku",
+        sets_title_ua: "Zestawy słów po ukraińsku",
+        sets_title_ru: "Zestawy słów po rosyjsku",
     },
 
     text: {
@@ -1637,6 +1723,8 @@ export const translations = {
         translation_label: "Tłumaczenie",
         sets_label: "Zestawy",
         exercise_label: "Ćwiczenia",
+        sentence_label: "Ćwiczenie zdań",
+        word_label: "Ćwiczenie słownictwa",
         exams_label: "Testy",
         settings_label: "Ustawienia"
     },

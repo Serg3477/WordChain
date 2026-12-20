@@ -3,7 +3,7 @@ import { windowManager } from "../../../core/windowManager.js";
 import { getSets, getWordsFromSet } from "../../../api/sets.js";
 import { logInfo, logError } from "../../../utils/logger/logger.js";
 import { t } from "../../../shared/i18n/index.js";
-import { escapeHtml } from "../../../shared/wordHelpers.js";
+import { getLanguageLabel, escapeHtml } from "../../../shared/wordHelpers.js";
 
 import { showEmptySetsMessage } from "./sets/utils.js";
 import { bindWordItem } from "./sets/bindWordItem.js";
@@ -24,9 +24,10 @@ export function renderSets() {
     logError("Sets screen not found");
     return;
   }
+  const sourceLanguageLabel = getLanguageLabel(state.sourceLang);
 
   screen.innerHTML = `
-    <h3 class="ui-title">${escapeHtml(state.user.nickname)}${t("sets", "sets_title")}</h3>
+    <h3 class="ui-title">${t("sets", `sets_title_${state.sourceLang}`)}</h3>
     <div class="sets-container"></div>
   `;
 

@@ -6,10 +6,12 @@ from app.db.models.set import Set
 class SetRepository:
 
     @staticmethod
-    async def create(session, user_id: int, name: str, description: str):
+    async def create(session, user_id: int, name: str, source_lang: str, target_lang: str):
         obj = Set(
             user_id=user_id,
             name=name,
+            source_lang=source_lang,
+            target_lang=target_lang
         )
         session.add(obj)
         await session.commit()

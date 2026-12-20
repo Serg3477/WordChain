@@ -37,6 +37,14 @@
   transform: scale(1);
 }
 
+.dropdown-menu.exercise-submenu {
+  position: fixed;
+  width: max-content;
+  min-width: 145px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+}
+
 /* ===============================
    MENU ITEMS
    =============================== */

@@ -11,6 +11,8 @@ export async function getSets() {
       method: 'POST',
       body: {
         name: state.user.nickname,
+        source_lang: state.sourceLang,
+        target_lang: state.targetLang,
       },
     });
     logInfo(`Get sets of ${state.user.nickname} request sent`, { status: response.status });

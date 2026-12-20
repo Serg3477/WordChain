@@ -15,6 +15,9 @@ class Set(Base):
     name = Column(String(100), nullable=False)
     description = Column(ARRAY(String), nullable=True)
 
+    source_lang = Column(String(16), nullable=True)
+    target_lang = Column(String(16), nullable=True)
+
     generated_text = Column(String, nullable=True)
     text_translation = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

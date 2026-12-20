@@ -21,27 +21,29 @@ async def save_word(
             antonyms = getattr(result, "antonyms", None) or []
 
             word_obj = await WordRepository.create(
-                session=session,
-                user_id=user.id,
-                word=result.word,
-                translation=result.translation,
-                part_of_speech=result.part_of_speech,
-                transcription=result.transcription,
-                examples=examples,
-                synonyms=synonyms,
-                antonyms=antonyms
+                session = session,
+                user_id = user.id,
+                word = result.word,
+                source_lang = result.source_lang,
+                target_lang = result.target_lang,
+                translation = result.translation,
+                part_of_speech = result.part_of_speech,
+                transcription = result.transcription,
+                examples = examples,
+                synonyms = synonyms,
+                antonyms = antonyms
             )
     except Exception as e:
         backend_logger.exception(f"Unhandled error: {e}")
         raise
 
     backend_logger.info(f"Word saved success: {word_obj.word}")
-    await check_and_create_set(user.id)
+    await check_and_create_set(user.id, result.source_lang, result.target_lang)
 
     # Возвращаем только поля, которые ожидает TranslationResponse
     return TranslationResponse(
         word=word_obj.word,
         translation=word_obj.translation,
         transcription=word_obj.transcription,
-        part_of_speech=word_obj.part_of_speech
+        part_of_speech=word_obj.part_of_speech,
     )

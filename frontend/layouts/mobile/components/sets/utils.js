@@ -8,7 +8,7 @@ export function getWordFromItem(item) {
 }
 
 export function showEmptySetsMessage(container) {
-  container.innerHTML = `<p>${t("sets", "no_sets_yet")}</p>`;
+  container.innerHTML = `<p class="empty-sets-message">${t("sets", "no_sets_yet")}</p>`;
 }
 
 export function clearEmptySetsIfNeeded(container) {

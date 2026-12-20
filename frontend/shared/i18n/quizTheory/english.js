@@ -1,4 +1,5 @@
 export const englishTheory = {
+    
     sentenceQuiz: {
             sentence_quiz_title: "Complete the sentence",
             get_sentence: "New sentence",

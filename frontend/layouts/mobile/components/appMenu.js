@@ -14,6 +14,7 @@ export class CurriculumMenu {
     this.baseRoot = baseRoot;
     this.button = null;
     this.dropdown = null;
+    this.exerciseDropdown = null;
 
     this.render();               // первый рендер
     this.attachGlobalClose();    // закрытие при клике вне меню
@@ -31,10 +32,10 @@ export class CurriculumMenu {
 
   // Перерисовка меню
   reRender() {
-    if (this.dropdown) {
-      this.dropdown.remove();    // удалить старый DOM
-    }
-    this.render();               // создать новый DOM
+    this.dropdown?.remove();
+    this.exerciseDropdown?.remove();
+
+    this.render();
   }
 
   // Шаблон меню
@@ -67,6 +68,20 @@ export class CurriculumMenu {
     `;
   }
 
+  // Шаблон субменю пункта Exercises
+  exerciseTemplate() {
+    return `
+      <div class="menu-item" data-action="wordPractice">
+        <span><img class="icon" src="/assets/icons/List.png"></span>
+        ${t("appMenu", "word_label")}
+      </div>
+  
+      <div class="menu-item" data-action="sentencesQuiz">
+        <span><img class="icon" src="/assets/icons/books.png"></span>
+        ${t("appMenu", "sentence_label")}
+      </div>
+    `;
+  }
 
   // Создание DOM меню
   render() {
@@ -74,11 +89,16 @@ export class CurriculumMenu {
     this.dropdown.className = "dropdown-menu hidden";
     this.dropdown.innerHTML = this.template();
 
+    this.exerciseDropdown = document.createElement("div");
+    this.exerciseDropdown.className =
+      "dropdown-menu exercise-submenu hidden";
+    this.exerciseDropdown.innerHTML = this.exerciseTemplate();
+
     document.body.appendChild(this.dropdown);
+    document.body.appendChild(this.exerciseDropdown);
 
     this.attachHandlers();
   }
-
 
   // Обработчики кликов
   attachHandlers() {
@@ -87,7 +107,6 @@ export class CurriculumMenu {
       if (!item) return;
 
       const action = item.dataset.action;
-      this.hide();
 
       if (action === "translation") {
         windowManager.pushScreen("translator");
@@ -99,9 +118,13 @@ export class CurriculumMenu {
       }
 
       if (action === "exercise") {
-        windowManager.pushScreen("sentencesQuiz");
-        renderSentencesQuiz();
+        this.toggleExerciseMenu(item);
+        return;
+        // windowManager.pushScreen("sentencesQuiz");
+        // renderSentencesQuiz();
       }
+
+      this.hide();
 
       if (action === "exams") {
         windowManager.open("examsModal");
@@ -112,13 +135,37 @@ export class CurriculumMenu {
         renderSettings();
       }
     });
-  }
+    // Обработчик дополнительного меню
+    this.exerciseDropdown.addEventListener("click", (e) => {
+      const item = e.target.closest(".menu-item");
+      if (!item) return;
 
+      const action = item.dataset.action;
+
+      if (action === "wordQuiz") {
+        // Подключим после реализации Word Quiz
+        // this.hide();
+        // windowManager.pushScreen("wordQuiz");
+        // renderWordQuiz();
+        return;
+      }
+
+      if (action === "sentencesQuiz") {
+        this.hide();
+        windowManager.pushScreen("sentencesQuiz");
+        renderSentencesQuiz();
+      }
+    });
+  }
 
   // Глобальное закрытие
   attachGlobalClose() {
     document.addEventListener("click", (e) => {
-      if (!this.dropdown.contains(e.target) && e.target !== this.button) {
+      if (
+        !this.dropdown.contains(e.target) &&
+        !this.exerciseDropdown.contains(e.target) &&
+        !this.button?.contains(e.target)
+      ) {
         this.hide();
       }
     });
@@ -127,7 +174,12 @@ export class CurriculumMenu {
 
   // Показ / скрытие меню
   toggle() {
-    this.dropdown.classList.toggle("hidden");
+    if (!this.dropdown.classList.contains("hidden")) {
+      this.hide();
+      return;
+    }
+
+    this.dropdown.classList.remove("hidden");
 
     const rect = this.button.getBoundingClientRect();
     this.dropdown.style.left = rect.left + "px";
@@ -136,10 +188,35 @@ export class CurriculumMenu {
 
   hide() {
     this.dropdown.classList.add("hidden");
+    this.exerciseDropdown.classList.add("hidden");
   }
 
   // Установка кнопки
   setButton(btn) {
     this.button = btn;
   }
+
+  toggleExerciseMenu(item) {
+    this.exerciseDropdown.classList.toggle("hidden");
+
+    if (this.exerciseDropdown.classList.contains("hidden")) {
+      return;
+    }
+
+    const rect = item.getBoundingClientRect();
+
+    // перекрытие основного меню на 10 пикселей
+    const left = rect.right - 10;
+    const top = rect.top + rect.height / 2;
+
+    const menuWidth = this.exerciseDropdown.offsetWidth;
+    const menuHeight = this.exerciseDropdown.offsetHeight;
+
+    this.exerciseDropdown.style.left =
+      Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8)) + "px";
+
+    this.exerciseDropdown.style.top =
+      Math.max(8, Math.min(top, window.innerHeight - menuHeight - 8)) + "px";
+  }
 }
+

@@ -11,6 +11,8 @@ from sqlalchemy.dialects.mssql import JSON
 
 class SetsRequest(BaseModel):
     name: str
+    source_lang: str
+    target_lang: str
 
 
 class SetItem(BaseModel):

@@ -35,15 +35,7 @@ export function theorySheetModal() {
         document.body.appendChild(modalEl);
 
         const sourceLang = state.sourceLang;
-        // const theoryKey = `theory_text_${sourceLang}`;
-
-        // renderTheoryText(
-        //     modalEl.querySelector(".theory-text"),
-        //     getTheoryText("quizModal", theoryKey)
-        // );
-
         const theoryText = getTheoryText();
-
         const container = modalEl.querySelector(".theory-text");
 
         if (theoryText) {

@@ -11,14 +11,16 @@ import { createAnyWordBtn } from "./translator/anyWordBtn.js";
 import { createVoiceBtn } from "./translator/voiceBtn.js";
 import { setupLangSwitcher } from "./translator/langSwitcher.js";
 import { setupHistorySheet } from "./translator/historySheet.js";
+;
 
 let isRendering = false;
 let historySheet = null;
 
-function renderTranslationOutput(output, result, inputWord, targetLang) {
+function renderTranslationOutput(output, result, inputWord) {
   if (!result?.translation) return;
 
-  const targetLanguageLabel = getLanguageLabel(targetLang);
+  const targetLanguageLabel = getLanguageLabel(state.targetLang);
+  const sourceLanguageLabel = getLanguageLabel(state.sourceLang);
   const isSameWord = result.word === inputWord;
   const correctLabel = isSameWord
     ? t("translator", "correct_label_true")
@@ -27,11 +29,11 @@ function renderTranslationOutput(output, result, inputWord, targetLang) {
 
   output.innerHTML = `
     <div class="result-item">
-      <div class="result-label">${escapeHtml(correctLabel)}</div>
+      <div class="result-label">${escapeHtml(correctLabel)} ${escapeHtml(t("sourceLanguage", "theory_title"))}</div>
       <div class="result-value result-value-strong">${escapeHtml(correctWord ?? "")}</div>
     </div><br>
     <div class="result-item">
-      <div class="result-label">${escapeHtml(t("translator", "translation"))} ${escapeHtml(targetLanguageLabel)}:</div>
+      <div class="result-label">${escapeHtml(t("translator", "translation"))} ${escapeHtml(t("sourceLanguage", "theory_title"))}:</div>
       <div class="result-value result-value-strong">${escapeHtml(result.translation ?? "")}</div>
     </div><br>
     <div class="result-item">
@@ -133,7 +135,9 @@ export function renderTranslator() {
     buttonsRow.appendChild(createAnyWordBtn({ placeholder, doTranslate }));
     buttonsRow.appendChild(createVoiceBtn(placeholder));
 
+
     setupLangSwitcher(screen);
+
   } finally {
     isRendering = false;
   }
@@ -154,4 +158,18 @@ state.on("history", () => {
     if (historySheet) {
         historySheet.update(state.history);
     }
+});
+
+state.on("languages", () => {
+    const screen = document.querySelector(
+        '[data-screen="translator"]'
+    );
+
+    if (!screen) return;
+
+    const langLeft = screen.querySelector("#lang-left");
+    const langRight = screen.querySelector("#lang-right");
+
+    if (langLeft) langLeft.textContent = state.sourceLang;
+    if (langRight) langRight.textContent = state.targetLang;
 });

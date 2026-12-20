@@ -43,3 +43,16 @@ export function getTheoryText() {
         ?? null;
 }
 
+
+
+
+// sourceLanguage: {
+//         interface_lang_en: "English",
+//         interface_lang_de: "Englisch",
+//         interface_lang_fr: "Anglais",
+//         interface_lang_es: "Inglés",
+//         interface_lang_it: "Inglese",
+//         interface_lang_pl: "Angielski",
+//         interface_lang_uk: "Англійська",
+//         interface_lang_ru: "Английский"
+//     },

@@ -52,6 +52,8 @@ export async function saveWord(result) {
     translation: result?.translation,
     transcription: result?.transcription,
     part_of_speech: result?.part_of_speech,
+    source_lang: state.sourceLang,
+    target_lang: state.targetLang
   };
 
   logInfo("SaveWord request shape", {
